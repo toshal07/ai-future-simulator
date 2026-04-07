@@ -1,0 +1,51 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: ai_future_simulator_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ai_future_simulator
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  backend:
+    build:
+      context: ./backend
+    container_name: ai_future_simulator_backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/ai_future_simulator
+      JWT_SECRET: super-secret-change-me
+      ACCESS_TOKEN_EXPIRE_MINUTES: 480
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: gpt-4.1-mini
+      OPENAI_EMBEDDING_MODEL: text-embedding-3-small
+      FRONTEND_URL: http://localhost:3000
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+      ALERT_RISK_THRESHOLD: ${ALERT_RISK_THRESHOLD:-70}
+    depends_on:
+      - postgres
+    ports:
+      - '8000:8000'
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ai_future_simulator_frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - '3000:3000'
+
+volumes:
+  pgdata:

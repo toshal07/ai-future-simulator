@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Node
+frontend/node_modules
+frontend/.next
+frontend/out
+
+# Python
+backend/__pycache__
+backend/.pytest_cache
+backend/.venv
+
+# Environment
+.env
+backend/.env
+frontend/.env.local
+
+# Reports
+backend/reports/*.pdf
